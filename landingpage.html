@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Commitment. Our Resilience.</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="landingpage.css">
+</head>
+<body class="guestbook-page message-wall-page">
+    <main class="wall-shell">
+        <header class="wall-heading">
+            <h1>My commitment. Our resilience.</h1>
+            <div class="wall-actions" style="opacity: 0; pointer-events: none;">
+                <button id="toggleMotion" class="motion-toggle" type="button" aria-pressed="false" hidden>
+                <span class="motion-icon" aria-hidden="true">Ⅱ</span>
+                <span class="motion-label">Pause motion</span>
+                </button><a class="wall-admin-link" href="admin.html">Admin</a>
+            </div>
+        </header>
+
+        <p id="wallStatus" class="wall-status" role="status">Loading your messages&hellip;</p>
+        <section id="messagesWall" class="messages-carousel" aria-label="Guest messages" aria-busy="true"></section>
+        <noscript><p class="wall-status">Please enable JavaScript to see the live message wall.</p></noscript>
+    </main>
+
+    <script type="module" src="landingpage.js"></script>
+</body>
+</html>

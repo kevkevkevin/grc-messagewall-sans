@@ -1,8 +1,0 @@
-{
-  "name": "message-wall",
-  "private": true,
-  "scripts": {
-    "build": "node scripts/generate-firebase-config.js",
-    "vercel-build": "npm run build"
-  }
-}

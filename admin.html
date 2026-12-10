@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Message Wall Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="guestbook-page admin-page">
+    <main class="admin-shell">
+        <header class="admin-header">
+            <a class="admin-brand" href="landingpage.html"><img src="sansmainLogo-W.png" alt="Sans" width="110"><span>Message wall <span class="admin-tag">Admin</span></span></a>
+            <nav class="admin-actions" aria-label="Admin navigation">
+                <a class="admin-button" href="landingpage.html">View wall ↗</a>
+                <button class="admin-button" id="logoutButton" type="button" hidden>Sign out</button>
+            </nav>
+        </header>
+
+        <section id="loginSection" class="admin-glass login-card" aria-labelledby="loginTitle">
+            <span class="admin-eyebrow">Behind the wall</span>
+            <h1 id="loginTitle">A space to manage<br>every message.</h1>
+            <p>Sign in to review guest messages, manage cards, and keep a copy of the conversation.</p>
+            <form id="loginForm">
+                <label for="adminPasskey">Admin passkey</label>
+                <input id="adminPasskey" name="passkey" type="password" placeholder="Enter your passkey" autocomplete="current-password" maxlength="128" required>
+                <p id="loginError" class="admin-error" role="alert" hidden></p>
+                <button class="admin-button primary" id="loginButton" type="submit">Unlock dashboard <span aria-hidden="true">→</span></button>
+            </form>
+        </section>
+
+        <section id="dashboard" hidden aria-labelledby="dashboardTitle">
+            <div class="dashboard-heading">
+                <div><span class="admin-eyebrow">Your event, in their words</span><h1 id="dashboardTitle">Messages</h1><p>Review the wall, make room for new voices, and save every commitment.</p></div>
+                <div class="admin-actions">
+                    <button class="admin-button" id="refreshButton" type="button">↻ Refresh</button>
+                    <button class="admin-button" id="importButton" type="button">↑ Import CSV</button>
+                    <button class="admin-button primary" id="exportButton" type="button" disabled>↓ Export CSV</button>
+                </div>
+            </div>
+
+            <div class="admin-stats">
+                <div class="admin-glass"><span>Total messages</span><strong id="totalCount">0</strong></div>
+                <div class="admin-glass"><span>Received today</span><strong id="todayCount">0</strong></div>
+                <div class="admin-glass"><span>Matching your search</span><strong id="filteredCount">0</strong></div>
+            </div>
+
+            <p id="dashboardStatus" class="admin-notice" role="status" hidden></p>
+            <section class="admin-glass messages-panel" aria-label="Message management">
+                <div class="table-toolbar">
+                    <label class="search-label" for="messageSearch"><span aria-hidden="true">⌕</span><input type="search" id="messageSearch" placeholder="Search guests or messages…" autocomplete="off"></label>
+                    <span class="table-caption">Times in Riyadh · UTC+3</span>
+                </div>
+                <div class="table-scroll">
+                    <table id="messagesTable" aria-busy="false">
+                        <thead><tr><th scope="col">Guest</th><th scope="col">Message</th><th scope="col">Date &amp; time</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <tbody id="messageRows"></tbody>
+                    </table>
+                    <p id="emptyMessages" class="empty-messages">Loading messages…</p>
+                </div>
+                <div class="table-footer"><span id="pageSummary">0 messages</span><div class="admin-actions"><button class="admin-button small" id="previousPage" type="button" disabled>← Previous</button><button class="admin-button small" id="nextPage" type="button" disabled>Next →</button></div></div>
+            </section>
+            <p class="admin-footnote">CSV export includes all messages matching your search, with their original timestamps.</p>
+        </section>
+    </main>
+
+    <dialog id="deleteDialog" class="admin-dialog" aria-labelledby="deleteTitle">
+        <span class="admin-eyebrow">Remove a card</span><h2 id="deleteTitle">Delete this message?</h2>
+        <p>The card will be permanently removed from the wall.</p>
+        <blockquote id="deletePreview"></blockquote>
+        <p id="deleteError" class="admin-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="admin-button" id="cancelDelete" type="button" autofocus>Keep message</button><button class="admin-button danger" id="confirmDelete" type="button">Delete message</button></div>
+    </dialog>
+
+    <dialog id="importDialog" class="admin-dialog import-dialog" aria-labelledby="importTitle">
+        <span class="admin-eyebrow">Bring messages together</span><h2 id="importTitle">Import a CSV</h2>
+        <p>Choose a CSV with <strong>name</strong> and <strong>content</strong> columns. Our exported files can be imported directly.</p>
+        <label class="file-picker" for="csvFile">Choose your CSV<input type="file" id="csvFile" accept=".csv,text/csv"></label>
+        <p class="import-help">Up to 5 MB and 5,000 messages. Optional columns: mode and created_at (an ISO date with a timezone).</p>
+        <p id="importError" class="admin-error" role="alert" hidden></p>
+        <div id="importPreview" hidden><p id="importSummary" class="import-summary"></p><div id="importSamples" class="import-samples"></div><p class="import-help">This adds new cards. Existing messages will stay on the wall.</p></div>
+        <div class="dialog-actions"><button class="admin-button" id="cancelImport" type="button">Cancel</button><button class="admin-button primary" id="confirmImport" type="button" disabled>Import messages</button></div>
+    </dialog>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

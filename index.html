@@ -2,283 +2,37 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Event Guest Book</title>
-    <style>
-        body { 
-            font-family: 'Cairo', sans-serif;
-            background: #f4f7f6;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-            flex-direction: column;
-            justify-content: center;
-         }
-        header {
-            margin-bottom: 20px;
-        }
-        .app-container { background: white; width: 90%; max-width: 600px; padding: 40px; border-radius: 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.08); text-align: center; position: relative; overflow: hidden; }
-        
-        .step { display: none; animation: slideIn 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
-        .step.active { display: block; }
-        
-        h2 { color: #2c3e50; margin-bottom: 20px; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
-        p { color: #7f8c8d; font-size: 18px; }
-        
-        /* Modern Inputs with Red Focus */
-        input[type="text"], textarea { width: 100%; padding: 18px; margin: 15px 0; border: 2px solid #e2e8f0; border-radius: 16px; font-size: 18px; box-sizing: border-box; transition: all 0.3s ease; background: #f8fafc; }
-        input[type="text"]:focus, textarea:focus { border-color: #e4002b; background: #fff; outline: none; box-shadow: 0 0 0 4px rgba(228, 0, 43, 0.1); }
-        
-        /* Modern Gradient Buttons */
-        .btn { 
-            background: linear-gradient(135deg, #e4002b, #ff3b5c); 
-            color: white; 
-            border: none; 
-            padding: 18px 30px; 
-            font-size: 20px; 
-            font-weight: 800; 
-            border-radius: 50px; /* Pill shape */
-            cursor: pointer; 
-            width: 100%; 
-            margin-top: 15px; 
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
-            box-shadow: 0 8px 20px rgba(228, 0, 43, 0.25); /* Soft red glow */
-        }
-        .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(228, 0, 43, 0.35); }
-        .btn:active { transform: translateY(1px); box-shadow: 0 4px 10px rgba(228, 0, 43, 0.2); }
-        
-        /* Secondary Back Button */
-        .btn-secondary { 
-            background: linear-gradient(135deg, #f1f5f9, #e2e8f0); 
-            color: #64748b; 
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            margin-top: 20px; 
-        }
-        .btn-secondary:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.08); color: #334155; }
-        
-        /* Fun Choice Buttons */
-        .choice-grid { display: flex; gap: 20px; margin-top: 25px; }
-        .choice-btn { flex: 1; padding: 35px 20px; font-size: 22px; font-weight: bold; color: #475569; border-radius: 20px; border: 2px solid #e2e8f0; background: white; cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; gap: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
-        .choice-btn:hover { border-color: #e4002b; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(228, 0, 43, 0.1); color: #e4002b; }
-        .choice-btn:active { transform: translateY(0); }
-        .choice-icon { font-size: 45px; transition: transform 0.3s ease; }
-        .choice-btn:hover .choice-icon { transform: scale(1.1); }
-
-        canvas { border: 2px dashed #cbd5e1; border-radius: 16px; background: #fff; cursor: crosshair; touch-action: none; width: 100%; margin-top: 15px; transition: border-color 0.3s ease; }
-        canvas:active { border-color: #e4002b; }
-        
-        /* Color Picker Styles */
-        .color-picker { display: flex; justify-content: center; gap: 15px; margin: 20px 0; }
-        .color-circle { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-        .color-circle:hover { transform: scale(1.1); }
-        .color-circle.active { border-color: #334155; transform: scale(1.2); box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
-
-        /* Success Notification Modal */
-        #successNotif { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(5px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; opacity: 0; pointer-events: none; transition: all 0.4s ease; }
-        #successNotif.show { opacity: 1; pointer-events: all; }
-        .check-icon { font-size: 90px; color: #e4002b; margin-bottom: 20px; animation: popBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-
-        @keyframes slideIn { from { opacity: 0; transform: translateX(30px) scale(0.98); } to { opacity: 1; transform: translateX(0) scale(1); } }
-        @keyframes popBounce { 0% { transform: scale(0); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header><img src="https://sliders.agency/wp-content/uploads/2025/02/newLogo.png" width="150"></header>
-<div class="app-container">
-    
+<body class="guestbook-page">
+<header><img src="./sansmainLogo-W.png" width="150" alt="Sans"></header>
+<main class="app-container">
     <div id="step-1" class="step active">
-        <h2>Welcome! ✨</h2>
+        <h2>Welcome!</h2>
         <p>Let's start with your name.</p>
-        <input type="text" id="guestName" placeholder="Tap to enter your name..." required>
-        <button class="btn" id="nextToStep2">Next</button>
-    </div>
-
-    <div id="step-2" class="step">
-        <h2>How would you like to leave your message?</h2>
-        <div class="choice-grid">
-            <button class="choice-btn" id="chooseKeyboard">
-                <span class="choice-icon">⌨️</span>
-                Type it
-            </button>
-            <button class="choice-btn" id="chooseDraw">
-                <span class="choice-icon">✍️</span>
-                Draw it
-            </button>
-        </div>
-        <button class="btn btn-secondary" onclick="goToStep('step-1')">Back</button>
+        <label class="field-label" for="guestName">Your name</label>
+        <input type="text" id="guestName" placeholder="Tap to enter your name..." autocomplete="name" maxlength="120" required>
+        <button class="btn" id="nextToStep2">Next <span class="button-arrow" aria-hidden="true">&rarr;</span></button>
     </div>
 
     <div id="step-3-text" class="step">
-        <h2>Type your message</h2>
-        <textarea id="guestMessage" rows="5" placeholder="Write something wonderful..."></textarea>
-        <button class="btn" id="sendTextBtn">Send to Wall 🚀</button>
-        <button class="btn btn-secondary" onclick="goToStep('step-2')">Back</button>
+        <h2>Leave your message</h2>
+        <textarea id="guestMessage" aria-label="Your message" rows="5" maxlength="5000" required placeholder="Write something wonderful..."></textarea>
+        <button class="btn" id="sendTextBtn">Send to Wall <span class="button-arrow" aria-hidden="true">&nearr;</span></button>
+        <p id="submitStatus" class="submit-status" role="alert" hidden></p>
+        <button class="btn btn-secondary" onclick="goToStep('step-1')">Back</button>
     </div>
 
-    <div id="step-3-draw" class="step">
-        <h2>Draw your message</h2>
-        <canvas id="drawCanvas" width="500" height="280"></canvas>
-        
-        <div class="color-picker">
-            <div class="color-circle active" style="background: #e4002b;" data-color="#e4002b"></div>
-            <div class="color-circle" style="background: #222222;" data-color="#222222"></div>
-            <div class="color-circle" style="background: #2a9d8f;" data-color="#2a9d8f"></div>
-            <div class="color-circle" style="background: #0077b6;" data-color="#0077b6"></div>
-            <div class="color-circle" style="background: #fca311;" data-color="#fca311"></div>
-            <div class="color-circle" style="background: #9d4edd;" data-color="#9d4edd"></div>
-        </div>
-
-        <button class="btn" style="background: linear-gradient(135deg, #64748b, #475569); padding: 12px; margin-bottom:15px; box-shadow: none;" id="clearBtn">Eraser</button>
-        <button class="btn" id="sendDrawBtn">Send to Wall 🚀</button>
-        <button class="btn btn-secondary" onclick="goToStep('step-2')">Back</button>
+    <div id="successNotif" role="status" aria-live="polite">
+        <span class="success-check" aria-hidden="true">&check;</span>
+        <h2>Message Sent!</h2>
+        <p>Thank you — your message is now on the wall.</p>
+        <button class="btn" id="closeSuccessBtn">Next Guest</button>
     </div>
+</main>
 
-    <div id="successNotif">
-        <div class="check-icon">✔️</div>
-        <h2 style="color: #e4002b;">Message Sent!</h2>
-        <p>Look up at the big screen!</p>
-    </div>
-
-</div>
-
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
-
-        // Load Firebase config from a local, gitignored file `firebase-config.js`.
-        // Create `firebase-config.js` from `firebase-config.js.example` and keep it private.
-        let db;
-        let firebaseLoaded = false;
-        try {
-            const { firebaseConfig } = await import('./firebase-config.js');
-            const app = initializeApp(firebaseConfig);
-            db = getDatabase(app);
-            firebaseLoaded = true;
-        } catch (err) {
-            console.error('Failed to load ./firebase-config.js — create it locally from firebase-config.js.example', err);
-            const banner = document.createElement('div');
-            banner.style = 'position:fixed;top:0;left:0;right:0;background:#ff4d4f;color:#fff;padding:12px;text-align:center;z-index:9999;font-weight:700;';
-            banner.innerText = 'Firebase config missing. Add env vars in Vercel or create firebase-config.js locally.';
-            document.body.prepend(banner);
-        }
-
-    // Navigation Logic
-    window.goToStep = function(stepId) {
-        document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
-        document.getElementById(stepId).classList.add('active');
-    };
-
-    let selectedMode = '';
-
-    document.getElementById('nextToStep2').addEventListener('click', () => {
-        if (!document.getElementById('guestName').value) {
-            document.getElementById('guestName').focus();
-            return;
-        }
-        goToStep('step-2');
-    });
-
-    document.getElementById('chooseKeyboard').addEventListener('click', () => {
-        selectedMode = 'text';
-        goToStep('step-3-text');
-    });
-
-    document.getElementById('chooseDraw').addEventListener('click', () => {
-        selectedMode = 'draw';
-        goToStep('step-3-draw');
-        setTimeout(() => { canvas.width = canvas.parentElement.clientWidth; }, 50);
-    });
-
-    // Canvas Drawing Logic
-    const canvas = document.getElementById('drawCanvas');
-    const ctx = canvas.getContext('2d');
-    let isDrawing = false;
-    
-    // Default Pen Color set to the new brand red
-    let currentColor = '#e4002b'; 
-
-    // Handle Color Selection
-    document.querySelectorAll('.color-circle').forEach(circle => {
-        circle.addEventListener('click', (e) => {
-            document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('active'));
-            e.target.classList.add('active');
-            currentColor = e.target.getAttribute('data-color');
-        });
-    });
-
-    function startDrawing(e) { isDrawing = true; draw(e); }
-    function stopDrawing() { isDrawing = false; ctx.beginPath(); }
-    function draw(e) {
-        if (!isDrawing) return;
-        e.preventDefault();
-        let rect = canvas.getBoundingClientRect();
-        let clientX = (e.clientX || e.touches[0].clientX) - rect.left;
-        let clientY = (e.clientY || e.touches[0].clientY) - rect.top;
-        
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = currentColor; 
-        ctx.lineTo(clientX, clientY);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(clientX, clientY);
-    }
-
-    canvas.addEventListener('mousedown', startDrawing);
-    canvas.addEventListener('mouseup', stopDrawing);
-    canvas.addEventListener('mousemove', draw);
-    canvas.addEventListener('touchstart', startDrawing);
-    canvas.addEventListener('touchend', stopDrawing);
-    canvas.addEventListener('touchmove', draw);
-
-    document.getElementById('clearBtn').addEventListener('click', () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-    });
-
-    // Send Logic & Success Notification
-    function showSuccess() {
-        const notif = document.getElementById('successNotif');
-        notif.classList.add('show');
-        
-        setTimeout(() => {
-            notif.classList.remove('show');
-            document.getElementById('guestName').value = '';
-            document.getElementById('guestMessage').value = '';
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            goToStep('step-1');
-        }, 3000);
-    }
-
-    function sendToFirebase(content) {
-        const name = document.getElementById('guestName').value;
-        const originalBtnText = document.getElementById(selectedMode === 'text' ? 'sendTextBtn' : 'sendDrawBtn').innerHTML;
-        
-        push(ref(db, 'messages'), {
-            name: name,
-            mode: selectedMode,
-            content: content,
-            timestamp: Date.now()
-        }).then(() => {
-            showSuccess();
-        });
-    }
-
-    document.getElementById('sendTextBtn').addEventListener('click', () => {
-        const content = document.getElementById('guestMessage').value;
-        if (!content) {
-            document.getElementById('guestMessage').focus();
-            return;
-        }
-        sendToFirebase(content);
-    });
-
-    document.getElementById('sendDrawBtn').addEventListener('click', () => {
-        const content = canvas.toDataURL('image/png');
-        sendToFirebase(content);
-    });
-
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

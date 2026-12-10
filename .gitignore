@@ -1,6 +1,13 @@
-# Ignore local Firebase config and environment files
+# Local credentials and environment files
 firebase-config.js
+.env
+.env.*
+!.env*.example
 .env.local
+supabase/functions/.env
+
+# Local editor settings
+.vscode/
 
 # Node / build artifacts (if you add a build step later)
 node_modules/

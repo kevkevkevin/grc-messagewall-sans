@@ -1,30 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Interactive Sticky Wall</title>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
     <style>
-        body { 
-            margin: 0; 
-            background: #fff; 
-            font-family: 'Cairo', sans-serif; 
-            overflow: hidden; 
+        body {
+            margin: 0;
+            background: url('./bgSustainability.jpg');
+            background-size: cover;
+            background-position: center;
+            font-family: 'DIN', sans-serif;
+            overflow: hidden;
             height: 100vh;
             width: 100vw;
             position: relative;
         }
-        
-        header { 
-            position: absolute; 
-            top: 20px; left: 50%; 
-            transform: translateX(-50%); 
-            z-index: 999; 
-            color: #e4002b; 
-            font-family: sans-serif;
-            font-size: 24px; 
-            letter-spacing: 5px; 
+
+        header {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            z-index: 999;
             pointer-events: none;
+        }
+
+        .header-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0 24px;
+            min-height: 64px;
+        }
+
+        .header-left {
+            position: absolute;
+            left: 24px;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .header-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        header img {
+            height: 70px;
+            max-height: 70px;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        header img.center-logo {
+            height: 30px;
+            max-height: 56px;
         }
 
         /* MODERN LAYOUT TOGGLE BUTTON */
@@ -33,150 +70,680 @@
             top: 20px;
             right: 20px;
             z-index: 9999;
-            background: #e4002b;
-            color: white;
+            background: #fff;
+            color: #f89c1d;
             border: none;
             padding: 12px 24px;
-            font-family: sans-serif;
+            font-family: 'DIN', sans-serif;
             font-weight: bold;
             font-size: 14px;
             border-radius: 50px;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
             transition: all 0.3s ease;
         }
-        #layoutToggle:hover { transform: scale(1.05); background: #ff3b5c; }
-        
-        /* ORIGINAL STICKY WALL STATE */
-        #wall { width: 100vw; height: 100vh; position: relative; }
 
-        .note { 
-            position: absolute; 
-            width: 250px; 
+        #layoutToggle:hover {
+            transform: scale(1.05);
+            color: #fff;
+            background: #0067a7;
+        }
+
+        /* ORIGINAL STICKY WALL STATE */
+        #wall {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .note {
+            position: absolute;
+            width: 250px;
             min-height: 250px;
-            padding: 30px; 
+            padding: 30px;
             box-sizing: border-box;
             /* box-shadow: 5px 5px 15px rgba(0,0,0,0.4); */
             display: flex;
             flex-direction: column;
             color: #111;
-            background-image: url('./slidersMessageWall.png'); /* ⚠️ REPLACE WITH YOUR CARD DESIGN */
+            background-image: url('./slidersMessageWall.png');
+            /* ⚠️ REPLACE WITH YOUR CARD DESIGN */
             background-color: #fff;
             background-size: cover;
             background-position: center;
             animation: fadeIn 0.8s ease-out forwards, float 6s ease-in-out infinite alternate;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-drag: none;
         }
 
-        .note h3 { margin: 0 0 10px 0; font-size: 16px; border-bottom: 2px dashed rgba(0,0,0,0.15); padding-bottom: 5px; text-align: center  }
-        .note p { font-size: 24px; line-height: 1.2; margin: 0; text-align: center }
-        .note img { max-width: 100%; }
+        .note h3 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+            border-bottom: 2px dashed rgba(0, 0, 0, 0.15);
+            padding-bottom: 5px;
+            text-align: center
+        }
 
-        /* TOGGLED CLEAN GRID STATE */
+        .note p {
+            font-size: 16px;
+            line-height: 1.2;
+            margin: 0;
+            text-align: center
+        }
+
+        .note img {
+            max-width: 100%;
+        }
+
+        /* DRAGGABLE CARD STATES */
+        .note.dragging {
+            animation: none !important;
+            transform: scale(1.08) rotate(0deg) !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3) !important;
+            cursor: grabbing;
+            z-index: 999999 !important;
+            transition: none !important;
+        }
+
+        .note.dropped {
+            animation: float 6s ease-in-out infinite alternate !important;
+            transform: scale(1) rotate(var(--rot)) !important;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+        }
+
+        /* TOGGLED CLEAN CAROUSEL GRID STATE */
         #wall.grid-mode {
             display: flex;
-            flex-wrap: wrap;
-            gap: 25px;
-            padding: 100px 40px 40px 40px;
+            flex-direction: column;
             justify-content: center;
-            overflow-y: auto;
+            align-items: center;
+            gap: 20px;
+            padding: 100px 0 20px 0;
+            overflow: hidden;
             box-sizing: border-box;
         }
-        /* Overriding absolute placements to force a rigid grid layout */
+
+        .carousel-row {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 30px;
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            /* Hide default scrollbar on Firefox */
+            -webkit-overflow-scrolling: touch;
+            padding: 15px 50px;
+            box-sizing: border-box;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .carousel-row.active-scroll {
+            cursor: grabbing;
+        }
+
+        .carousel-row::-webkit-scrollbar {
+            display: none;
+            /* Hide default scrollbar on Chrome/Safari */
+        }
+
+        .grid-controls {
+            display: none;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 20px;
+            z-index: 1200;
+            width: min(900px, calc(100vw - 80px));
+            padding: 0 8px;
+            box-sizing: border-box;
+            pointer-events: auto;
+        }
+
+        #wall.grid-mode .grid-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #gridSlider {
+            width: 100%;
+            appearance: none;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.8);
+            outline: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        #gridSlider::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f89c1d;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        #gridSlider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 50%;
+            background: #f89c1d;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Overriding absolute placements to force a horizontal carousel */
         #wall.grid-mode .note {
             position: relative !important;
             left: auto !important;
             top: auto !important;
             transform: rotate(0deg) !important;
             margin: 0 !important;
-            animation: fadeIn 0.5s ease-out forwards !important; /* Disables chaotic floating */
-            width: 250px;
-            height: 250px;
+            animation: none !important;
+            /* Disables chaotic floating */
+            width: 350px;
+            height: 350px;
+            flex-shrink: 0;
+            /* Prevent notes from shrinking */
+            cursor: default;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        /* Dragged-out cards floating on top of grid view */
+        #wall.grid-mode .note.dragged-out {
+            position: absolute !important;
+            animation: float 6s ease-in-out infinite alternate !important;
+            transform: scale(1) rotate(var(--rot)) !important;
+            cursor: grab;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2) !important;
         }
 
         @keyframes fadeIn {
-            0% { opacity: 0; transform: scale(1.5) rotate(var(--rot)) translateY(50px); }
-            100% { opacity: 1; transform: scale(1) rotate(var(--rot)) translateY(0); }
+            0% {
+                opacity: 0;
+                transform: scale(1.5) rotate(var(--rot)) translateY(50px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(var(--rot)) translateY(0);
+            }
         }
-        @keyframes float { 0% { margin-top: 0px; } 100% { margin-top: -15px; } }
+
+        @keyframes float {
+            0% {
+                margin-top: 0px;
+            }
+
+            100% {
+                margin-top: -15px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-<button id="layoutToggle">Toggle Grid View 🎛️</button>
-<header><img src="https://sliders.agency/wp-content/uploads/2025/02/newLogo.png" width="150"></header>
-<div id="wall"></div>
+    <button id="layoutToggle">Toggle Grid View</button>
+    <header>
+        <div class="header-bar">
+            <div class="header-left">
+                <img src="./sansLogo.png" alt="Sans Logo">
+            </div>
+            <div class="header-center">
+                <img src="./campaignImage-horizontal.png" alt="Campaign Logo" class="center-logo">
+            </div>
+        </div>
+    </header>
+    <div id="wall">
+        <div class="grid-controls">
+            <input type="range" id="gridSlider" min="0" max="100" value="0" aria-label="Scroll cards">
+        </div>
+    </div>
 
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getDatabase, ref, onChildAdded } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+    <script type="module">
+        const wallContainer = document.getElementById('wall');
+        const toggleBtn = document.getElementById('layoutToggle');
+        const gridSlider = document.getElementById('gridSlider');
+        let zIndexCounter = 1;
+        let isScrollingPaused = false;
 
-        // Load Firebase config from a local, gitignored file `firebase-config.js`.
-        // Create `firebase-config.js` from `firebase-config.js.example` and keep it private.
-        let db;
-        let firebaseLoaded = false;
-        try {
-            const { firebaseConfig } = await import('./firebase-config.js');
-            const app = initializeApp(firebaseConfig);
-            db = getDatabase(app);
-            firebaseLoaded = true;
-        } catch (err) {
-            console.error('Failed to load ./firebase-config.js — create it locally from firebase-config.js.example', err);
-            const banner = document.createElement('div');
-            banner.style = 'position:fixed;top:0;left:0;right:0;background:#ff4d4f;color:#fff;padding:12px;text-align:center;z-index:9999;font-weight:700;';
-            banner.innerText = 'Firebase config missing. Add env vars in Vercel or create firebase-config.js locally.';
-            document.body.prepend(banner);
+        // DRAG AND DROP FUNCTIONALITY (FREE IN STICKY, HORIZONTAL-ONLY IN GRID)
+        function makeDraggable(noteElement) {
+            let active = false;
+            let initialX;
+            let initialY;
+
+            noteElement.addEventListener("mousedown", dragStart);
+            noteElement.addEventListener("touchstart", dragStart, { passive: false });
+
+            function dragStart(e) {
+                const isGridMode = wallContainer.classList.contains('grid-mode');
+                if (isGridMode) {
+                    return;
+                }
+
+                // Get exact visual offsets relative to the wall parent container
+                const rect = noteElement.getBoundingClientRect();
+                const wallRect = wallContainer.getBoundingClientRect();
+                const left = rect.left - wallRect.left;
+                const top = rect.top - wallRect.top;
+
+                noteElement.classList.add('dragging');
+                noteElement.classList.remove('dropped');
+                noteElement.classList.remove('dragged-out');
+                noteElement.style.zIndex = zIndexCounter++;
+
+                // Set positions to absolute coordinates in pixels
+                noteElement.style.left = `${left}px`;
+                noteElement.style.top = `${top}px`;
+
+                const clientX = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
+                const clientY = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
+
+                initialX = clientX - left;
+                initialY = clientY - top;
+                active = true;
+
+                document.addEventListener("mousemove", drag);
+                document.addEventListener("touchmove", drag, { passive: false });
+                document.addEventListener("mouseup", dragEnd);
+                document.addEventListener("touchend", dragEnd);
+            }
+
+            function drag(e) {
+                if (!active) return;
+
+                const clientX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
+                const clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
+
+                let newX = clientX - initialX;
+
+                // Boundary constraints to keep notes on screen
+                const wallRect = wallContainer.getBoundingClientRect();
+                const noteRect = noteElement.getBoundingClientRect();
+
+                if (newX < 0) newX = 0;
+                if (newX > wallRect.width - noteRect.width) newX = wallRect.width - noteRect.width;
+
+                noteElement.style.left = `${newX}px`;
+
+                // If in Sticky View (NOT grid-mode), allow free dragging (both X and Y axes)
+                const isGridMode = wallContainer.classList.contains('grid-mode');
+                if (!isGridMode) {
+                    let newY = clientY - initialY;
+                    if (newY < 0) newY = 0;
+                    if (newY > wallRect.height - noteRect.height) newY = wallRect.height - noteRect.height;
+                    noteElement.style.top = `${newY}px`;
+                }
+            }
+
+            function dragEnd() {
+                if (!active) return;
+                active = false;
+
+                noteElement.classList.remove('dragging');
+                if (wallContainer.classList.contains('grid-mode')) {
+                    noteElement.classList.add('dragged-out');
+                } else {
+                    noteElement.classList.add('dropped');
+                }
+
+                document.removeEventListener("mousemove", drag);
+                document.removeEventListener("touchmove", drag);
+                document.removeEventListener("mouseup", dragEnd);
+                document.removeEventListener("touchend", dragEnd);
+            }
         }
 
-    const wallContainer = document.getElementById('wall');
-    const toggleBtn = document.getElementById('layoutToggle');
+        // DYNAMIC LAYOUT SWAPPER
+        function setupLayout() {
+            const isGrid = wallContainer.classList.contains('grid-mode');
 
-    // Toggle logic
-    toggleBtn.addEventListener('click', () => {
-        wallContainer.classList.toggle('grid-mode');
-        if(wallContainer.classList.contains('grid-mode')) {
-            toggleBtn.innerText = "Toggle Sticky View 📌";
-        } else {
-            toggleBtn.innerText = "Toggle Grid View 🎛️";
+            if (isGrid) {
+                // Create two rows if they do not exist
+                let row1 = document.getElementById('carousel-row-1');
+                let row2 = document.getElementById('carousel-row-2');
+                if (!row1) {
+                    row1 = document.createElement('div');
+                    row1.id = 'carousel-row-1';
+                    row1.className = 'carousel-row';
+                    wallContainer.appendChild(row1);
+                    makeScrollable(row1);
+                }
+                if (!row2) {
+                    row2 = document.createElement('div');
+                    row2.id = 'carousel-row-2';
+                    row2.className = 'carousel-row';
+                    wallContainer.appendChild(row2);
+                    makeScrollable(row2);
+                }
+
+                // Distribute notes into the rows
+                const notes = Array.from(wallContainer.querySelectorAll('.note'));
+                notes.forEach((note, index) => {
+                    note.classList.remove('dragged-out');
+                    note.classList.remove('dropped');
+                    if (index % 2 === 0) {
+                        row1.appendChild(note);
+                    } else {
+                        row2.appendChild(note);
+                    }
+                });
+
+                startAutoScroll();
+            } else {
+                stopAutoScroll();
+
+                const row1 = document.getElementById('carousel-row-1');
+                const row2 = document.getElementById('carousel-row-2');
+
+                // Move notes back to wallContainer
+                const notes = Array.from(wallContainer.querySelectorAll('.note'));
+                notes.forEach(note => {
+                    note.classList.remove('dragged-out');
+                    note.classList.remove('dropped');
+                    wallContainer.appendChild(note);
+                });
+
+                if (row1) row1.remove();
+                if (row2) row2.remove();
+            }
         }
-    });
 
-    if (!firebaseLoaded) {
-        console.warn('Firebase not loaded; wall content will not sync.');
-    } else {
-        const messagesRef = ref(db, 'messages');
-        let zIndexCounter = 1; 
-        
-        onChildAdded(messagesRef, (snapshot) => {
-        const data = snapshot.val();
-        const note = document.createElement('div');
-        note.className = 'note';
+        function syncSliderFromRows() {
+            if (!gridSlider) return;
+            const row1 = document.getElementById('carousel-row-1');
+            const row2 = document.getElementById('carousel-row-2');
+            if (!row1 || !row2) return;
 
-        const randomRot = Math.floor(Math.random() * 30) - 15; 
-        const randomX = Math.floor(Math.random() * 80) + 5; 
-        const randomY = Math.floor(Math.random() * 75) + 10; 
-
-        note.style.left = `${randomX}vw`;
-        note.style.top = `${randomY}vh`;
-        note.style.setProperty('--rot', `${randomRot}deg`);
-        note.style.zIndex = zIndexCounter++; 
-
-        const nameElement = document.createElement('h3');
-        nameElement.innerText = data.name;
-        note.appendChild(nameElement);
-
-        if (data.mode === 'text') {
-            const textElement = document.createElement('p');
-            textElement.innerText = data.content;
-            note.appendChild(textElement);
-        } else if (data.mode === 'draw') {
-            const imgElement = document.createElement('img');
-            imgElement.src = data.content;
-            note.appendChild(imgElement);
+            const maxScroll1 = Math.max(row1.scrollWidth - row1.clientWidth, 0);
+            const maxScroll2 = Math.max(row2.scrollWidth - row2.clientWidth, 0);
+            const ratio1 = maxScroll1 > 0 ? row1.scrollLeft / maxScroll1 : 0;
+            const ratio2 = maxScroll2 > 0 ? row2.scrollLeft / maxScroll2 : 0;
+            const averageRatio = (ratio1 + ratio2) / 2;
+            gridSlider.value = Math.round(averageRatio * 100);
         }
 
-        wallContainer.appendChild(note);
+        function syncRowsFromSlider() {
+            if (!gridSlider) return;
+            const row1 = document.getElementById('carousel-row-1');
+            const row2 = document.getElementById('carousel-row-2');
+            if (!row1 || !row2) return;
+
+            const value = Number(gridSlider.value) / 100;
+            const maxScroll1 = Math.max(row1.scrollWidth - row1.clientWidth, 0);
+            const maxScroll2 = Math.max(row2.scrollWidth - row2.clientWidth, 0);
+            row1.scrollLeft = maxScroll1 * value;
+            row2.scrollLeft = maxScroll2 * value;
+            syncSliderFromRows();
+        }
+
+        // AUTOMATIC CAROUSEL SCROLLING LOGIC
+        let scrollPos1 = 0;
+        let scrollPos2 = 0;
+        let lastTime = 0;
+        let scrollAnimationFrame = null;
+        let isUserActiveScrolling = false; // pause briefly while user swipes manually
+        const speedPerSecond = 45; // Smooth slow crawl speed in pixels per second
+
+        function startAutoScroll() {
+            stopAutoScroll();
+
+            const row1 = document.getElementById('carousel-row-1');
+            const row2 = document.getElementById('carousel-row-2');
+
+            if (row1) scrollPos1 = row1.scrollLeft;
+            if (row2) {
+                const maxScroll2 = row2.scrollWidth - row2.clientWidth;
+                scrollPos2 = row2.scrollLeft || maxScroll2;
+            }
+
+            lastTime = performance.now();
+
+            function scrollStep(now) {
+                if (!wallContainer.classList.contains('grid-mode')) {
+                    return;
+                }
+
+                const deltaTime = (now - lastTime) / 1000;
+                lastTime = now;
+
+                const row1 = document.getElementById('carousel-row-1');
+                const row2 = document.getElementById('carousel-row-2');
+
+                if (!isScrollingPaused && !isUserActiveScrolling) {
+                    // Row 1: Left to Right
+                    if (row1) {
+                        const maxScroll1 = row1.scrollWidth - row1.clientWidth;
+                        if (maxScroll1 > 0) {
+                            scrollPos1 += speedPerSecond * deltaTime;
+                            if (scrollPos1 >= maxScroll1 - 2) {
+                                scrollPos1 = 0;
+                            }
+                            row1.scrollLeft = scrollPos1;
+                        }
+                    }
+
+                    // Row 2: Right to Left
+                    if (row2) {
+                        const maxScroll2 = row2.scrollWidth - row2.clientWidth;
+                        if (maxScroll2 > 0) {
+                            scrollPos2 -= speedPerSecond * deltaTime;
+                            if (scrollPos2 <= 2) {
+                                scrollPos2 = maxScroll2;
+                            }
+                            row2.scrollLeft = scrollPos2;
+                        }
+                    }
+                } else {
+                    // Synchronize scroll state if manually scrolled or paused
+                    if (row1) scrollPos1 = row1.scrollLeft;
+                    if (row2) scrollPos2 = row2.scrollLeft;
+                }
+
+                syncSliderFromRows();
+                scrollAnimationFrame = requestAnimationFrame(scrollStep);
+            }
+
+            scrollAnimationFrame = requestAnimationFrame(scrollStep);
+        }
+
+        function stopAutoScroll() {
+            if (scrollAnimationFrame) {
+                cancelAnimationFrame(scrollAnimationFrame);
+                scrollAnimationFrame = null;
+            }
+        }
+
+        // Desktop and touch drag-to-scroll for the carousel rows
+        function makeScrollable(rowElement) {
+            let isDragging = false;
+            let startX = 0;
+            let startScrollLeft = 0;
+
+            const stopDragging = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                rowElement.classList.remove('active-scroll');
+                isUserActiveScrolling = false;
+            };
+
+            rowElement.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('.note')) return;
+
+                isDragging = true;
+                startX = e.clientX;
+                startScrollLeft = rowElement.scrollLeft;
+                rowElement.classList.add('active-scroll');
+                rowElement.setPointerCapture(e.pointerId);
+                isUserActiveScrolling = true;
+            });
+
+            rowElement.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                const deltaX = e.clientX - startX;
+                rowElement.scrollLeft = startScrollLeft - deltaX;
+                syncSliderFromRows();
+            });
+
+            rowElement.addEventListener('pointerup', stopDragging);
+            rowElement.addEventListener('pointercancel', stopDragging);
+            rowElement.addEventListener('pointerleave', (e) => {
+                if (isDragging && e.buttons === 0) {
+                    stopDragging();
+                }
+            });
+
+            rowElement.addEventListener('scroll', syncSliderFromRows);
+        }
+
+        if (gridSlider) {
+            gridSlider.addEventListener('input', () => {
+                isUserActiveScrolling = true;
+                syncRowsFromSlider();
+            });
+            gridSlider.addEventListener('pointerup', () => {
+                isUserActiveScrolling = false;
+            });
+            gridSlider.addEventListener('pointerleave', () => {
+                isUserActiveScrolling = false;
+            });
+        }
+
+        // Touch events on rows to temporarily pause auto-scroll during swipe interaction
+        wallContainer.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.carousel-row')) {
+                isUserActiveScrolling = true;
+            }
+        }, { passive: true });
+
+        wallContainer.addEventListener('touchend', () => {
+            isUserActiveScrolling = false;
+        }, { passive: true });
+
+        // Toggle logic
+        toggleBtn.addEventListener('click', () => {
+            wallContainer.classList.toggle('grid-mode');
+            setupLayout();
+            if (wallContainer.classList.contains('grid-mode')) {
+                toggleBtn.innerText = "Toggle Sticky View";
+            } else {
+                toggleBtn.innerText = "Toggle Grid View";
+            }
         });
-    }
-</script>
+
+        const existingNotes = new Map();
+        let connectionBanner;
+        try {
+            const { subscribeToMessages } = await import('./messages-store.js');
+            subscribeToMessages(messages => {
+                connectionBanner?.remove();
+                const activeIds = new Set(messages.map(message => message.id));
+                for (const [id, note] of existingNotes) {
+                    if (!activeIds.has(id)) {
+                        note.remove();
+                        existingNotes.delete(id);
+                    }
+                }
+
+                // This layout prepends cards, so process older notes first.
+                for (const data of [...messages].reverse()) {
+                    const existingNote = existingNotes.get(data.id);
+                    if (existingNote) {
+                        existingNote.querySelector('h3').textContent = data.name;
+                        let contentElement = existingNote.querySelector('p, img');
+                        const tag = data.mode === 'draw' ? 'IMG' : 'P';
+                        if (contentElement && contentElement.tagName !== tag) {
+                            const replacement = document.createElement(tag.toLowerCase());
+                            contentElement.replaceWith(replacement);
+                            contentElement = replacement;
+                        }
+                        if (contentElement && data.mode === 'text') {
+                            contentElement.textContent = data.content;
+                        } else if (contentElement && data.mode === 'draw') {
+                            contentElement.src = data.content;
+                        }
+                        continue;
+                    }
+                    const note = document.createElement('div');
+                    note.className = 'note';
+                    existingNotes.set(data.id, note);
+
+                    const randomRot = Math.floor(Math.random() * 30) - 15;
+                    const randomX = Math.floor(Math.random() * 80) + 5;
+                    const randomY = Math.floor(Math.random() * 75) + 10;
+
+                    note.style.left = `${randomX}vw`;
+                    note.style.top = `${randomY}vh`;
+                    note.style.setProperty('--rot', `${randomRot}deg`);
+                    note.style.zIndex = zIndexCounter++;
+
+                    const nameElement = document.createElement('h3');
+                    nameElement.innerText = data.name;
+                    note.appendChild(nameElement);
+
+                    if (data.mode === 'text') {
+                        const textElement = document.createElement('p');
+                        textElement.innerText = data.content;
+                        note.appendChild(textElement);
+                    } else if (data.mode === 'draw') {
+                        const imgElement = document.createElement('img');
+                        imgElement.src = data.content;
+                        note.appendChild(imgElement);
+                    }
+
+                    // Attach drag events to the note card
+                    makeDraggable(note);
+
+                    // Prepend instead of append so newer items appear first
+                    if (wallContainer.classList.contains('grid-mode')) {
+                        const row1 = document.getElementById('carousel-row-1');
+                        const row2 = document.getElementById('carousel-row-2');
+                        if (row1 && row2) {
+                            const count1 = row1.children.length;
+                            const count2 = row2.children.length;
+                            if (count1 <= count2) {
+                                row1.prepend(note);
+                            } else {
+                                row2.prepend(note);
+                            }
+                        } else {
+                            wallContainer.prepend(note);
+                        }
+                    } else {
+                        wallContainer.prepend(note);
+                    }
+                }
+            }, showConnectionError);
+        } catch (error) {
+            showConnectionError(error);
+        }
+
+        function showConnectionError(error) {
+            console.error('Unable to connect the message wall:', error);
+            if (!connectionBanner) {
+                connectionBanner = document.createElement('div');
+                connectionBanner.style = 'position:fixed;top:0;left:0;right:0;background:#233d5e;color:#fff;padding:12px;text-align:center;z-index:9999;font-weight:600;';
+                connectionBanner.setAttribute('role', 'status');
+                connectionBanner.textContent = 'The message wall is reconnecting. Please check the connection.';
+            }
+            document.body.prepend(connectionBanner);
+        }
+    </script>
 </body>
+
 </html>

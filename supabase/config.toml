@@ -1,0 +1,3 @@
+[functions.message-wall-admin]
+# This endpoint validates its own passkey and server-side session tokens.
+verify_jwt = false
