@@ -1,0 +1,127 @@
+html { background-color: #05162b; --app-controls-space: 72px; }
+html.app-without-controls { --app-controls-space: 0px; }
+
+/* Keep content clear of notches, home indicators, and the display controls. */
+.guestbook-page {
+    min-height: 100dvh;
+    padding-top: calc(40px + env(safe-area-inset-top, 0px));
+    padding-right: calc(20px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(16px + var(--app-controls-space) + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+.message-wall-page {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        calc(var(--app-controls-space) + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+}
+
+.admin-page {
+    padding: calc(28px + env(safe-area-inset-top, 0px))
+        calc(clamp(16px, 4vw, 64px) + env(safe-area-inset-right, 0px))
+        calc(16px + var(--app-controls-space) + env(safe-area-inset-bottom, 0px))
+        calc(clamp(16px, 4vw, 64px) + env(safe-area-inset-left, 0px));
+}
+
+.app-display-controls {
+    position: fixed;
+    z-index: 200;
+    right: calc(18px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    gap: 8px;
+}
+
+.app-display-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 11px 16px;
+    border: 1px solid #ffffff30;
+    border-radius: 999px;
+    background: #0d2542e8;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 6px 24px #00081830, inset 0 1px 0 #ffffff12;
+    color: #dcecff;
+    font: 500 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.app-display-button:hover { background: #1c3b5e; }
+.app-display-button:focus-visible { outline: 3px solid #b8dfff; outline-offset: 4px; }
+.app-display-button svg { flex-shrink: 0; }
+.app-display-controls[hidden], .app-display-button[hidden], .app-install-dialog [hidden] { display: none; }
+
+.app-install-dialog {
+    box-sizing: border-box;
+    width: min(520px, calc(100% - 32px));
+    max-height: calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding: clamp(24px, 5vw, 36px);
+    overflow: auto;
+    border: 1px solid #ffffff40;
+    border-radius: 26px;
+    background: #102a46;
+    box-shadow: 0 30px 100px #00081880, inset 0 1px 0 #ffffff20;
+    color: #f5f8ff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app-install-dialog::backdrop { background: #000b20b3; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.app-install-eyebrow { color: #a2c5e9; font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; }
+.app-install-dialog h2 { margin: 14px 0; color: #f5f8ff; font-size: 32px; letter-spacing: -1px; }
+.app-install-dialog p, .app-install-dialog dd { margin: 0; color: #b7cce2; font-size: 14px; line-height: 1.65; }
+.app-install-dialog dl { display: grid; gap: 18px; margin: 24px 0; }
+.app-install-dialog dt { margin-bottom: 5px; color: #edf5ff; font-size: 14px; font-weight: 600; }
+.app-install-dialog .app-install-footnote { font-size: 12px; color: #93afcc; }
+.app-install-dialog .app-install-notice { margin-top: 16px; padding: 12px; border: 1px solid #a5d5ff40; border-radius: 12px; background: #91caff0d; }
+.app-install-dialog form { display: flex; justify-content: flex-end; margin-top: 24px; }
+.app-install-dialog form button { min-width: 100px; background: #246fbf; color: #fff; }
+
+/* A small exit control remains available in browser fullscreen. */
+.app-is-fullscreen .app-display-controls { opacity: 0.35; }
+.app-is-fullscreen .app-display-controls:hover,
+.app-is-fullscreen .app-display-controls:focus-within { opacity: 1; }
+
+/* Size all three moving rows to the screen; long notes remain scrollable. */
+@media (prefers-reduced-motion: no-preference) {
+    .message-wall-page .wall-shell {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - var(--app-controls-space) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        min-height: 360px;
+    }
+    .message-wall-page .wall-actions { display: none; }
+    .message-wall-page .messages-carousel {
+        flex: 1;
+        min-height: 0;
+        grid-template-rows: repeat(var(--carousel-rows, 3), minmax(0, 1fr));
+        max-height: calc(var(--carousel-rows, 3) * 290px + (var(--carousel-rows, 3) - 1) * var(--note-gap));
+    }
+    .message-wall-page .marquee-track,
+    .message-wall-page .marquee-sequence { height: 100%; }
+    .message-wall-page .messages-carousel .sticky-note {
+        height: 100%;
+        min-height: 0;
+        padding-top: clamp(12px, 1.8vh, 28px);
+        padding-bottom: clamp(12px, 1.8vh, 28px);
+    }
+    .message-wall-page .sticky-note p {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    .message-wall-page .sticky-note p:focus-visible { outline: 2px solid #39465b; outline-offset: 3px; }
+    .message-wall-page .sticky-note footer { flex-shrink: 0; }
+    .message-wall-page .sticky-note img { min-height: 0; max-height: 75%; }
+}
+
+@media (max-width: 480px) {
+    .guestbook-page:not(.message-wall-page):not(.admin-page) {
+        padding-top: calc(28px + env(safe-area-inset-top, 0px));
+        padding-left: calc(16px + env(safe-area-inset-left, 0px));
+        padding-right: calc(16px + env(safe-area-inset-right, 0px));
+    }
+}

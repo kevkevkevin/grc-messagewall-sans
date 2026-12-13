@@ -1,0 +1,17 @@
+{
+  "id": "./landingpage.html",
+  "name": "SANS Message Wall",
+  "short_name": "Message Wall",
+  "description": "My commitment. Our resilience. A live wall of guest messages.",
+  "lang": "en",
+  "start_url": "./landingpage.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#05162b",
+  "theme_color": "#05162b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -86,6 +86,7 @@ function layoutCarousel() {
 
 function arrangeCarousel(messages) {
     const rowCount = Math.min(maxCarouselRows, messages.length);
+    wall.style.setProperty('--carousel-rows', Math.max(1, rowCount));
     while (carouselRows.length > rowCount) {
         const row = carouselRows.pop();
         carouselObserver.unobserve(row.sequence);
@@ -136,6 +137,7 @@ function updateNote(note, data) {
     } else {
         content.textContent = data.content;
         content.dir = 'auto';
+        content.tabIndex = 0;
     }
 
     const author = document.createElement('footer');
