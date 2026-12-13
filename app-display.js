@@ -8,9 +8,10 @@
     const controls = document.createElement('nav');
     controls.className = 'app-display-controls';
     controls.setAttribute('aria-label', 'App display');
+    controls.setAttribute('inert', '');
     controls.innerHTML = `
-        <button class="app-display-button" id="installApp" type="button">Install app</button>
-        <button class="app-display-button" id="fullscreenApp" type="button" aria-pressed="false" hidden>
+        <button class="app-display-button" id="installApp" type="button" tabindex="-1">Install app</button>
+        <button class="app-display-button" id="fullscreenApp" type="button" tabindex="-1" aria-pressed="false" hidden>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
             <span>Full screen</span>
         </button>`;

@@ -80,10 +80,11 @@ html.app-without-controls { --app-controls-space: 0px; }
 .app-install-dialog form { display: flex; justify-content: flex-end; margin-top: 24px; }
 .app-install-dialog form button { min-width: 100px; background: #246fbf; color: #fff; }
 
-/* A small exit control remains available in browser fullscreen. */
-.app-is-fullscreen .app-display-controls { opacity: 0.35; }
-.app-is-fullscreen .app-display-controls:hover,
-.app-is-fullscreen .app-display-controls:focus-within { opacity: 1; }
+#installApp,
+#fullscreenApp {
+    opacity: 0;
+    pointer-events: none;
+}
 
 /* Size all three moving rows to the screen; long notes remain scrollable. */
 @media (prefers-reduced-motion: no-preference) {
