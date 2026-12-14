@@ -1,0 +1,33 @@
+html { background-color: #1d2a57; }
+
+.campaign-page {
+    --campaign-brand-space: max(72px, 11vw);
+    background: #1d2a57 url('./campaign-background.jpg') center top / 100% auto no-repeat;
+}
+
+.guestbook-page.campaign-page:not(.message-wall-page) {
+    padding-top: calc(var(--campaign-brand-space) + 40px + env(safe-area-inset-top, 0px));
+}
+
+.message-wall-page.campaign-page .wall-heading {
+    padding-top: calc(var(--campaign-brand-space) + 16px);
+    padding-bottom: 18px;
+}
+
+/* The artwork supplies the visible logos; retain their names for screen readers. */
+.campaign-page .campaign-identity {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .guestbook-page.campaign-page:not(.message-wall-page) {
+        padding-top: calc(var(--campaign-brand-space) + 28px + env(safe-area-inset-top, 0px));
+    }
+}
