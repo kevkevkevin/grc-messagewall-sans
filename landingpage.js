@@ -6,6 +6,8 @@ const motionToggle = document.getElementById('toggleMotion');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const carouselRows = [];
 const maxCarouselRows = 3;
+const gridMessageLimit = 10;
+let currentMessages = [];
 let nextTone = 0;
 let layoutFrame = 0;
 
@@ -23,7 +25,7 @@ function scheduleCarouselLayout() {
 
 const carouselObserver = new ResizeObserver(scheduleCarouselLayout);
 carouselObserver.observe(wall);
-reducedMotion.addEventListener('change', scheduleCarouselLayout);
+reducedMotion.addEventListener('change', () => arrangeMessages(currentMessages));
 
 function duplicateNote(note) {
     const copy = note.cloneNode(true);
@@ -34,6 +36,11 @@ function duplicateNote(note) {
 }
 
 function layoutCarousel() {
+    if (wall.dataset.layout !== 'carousel') return;
+    // Each row supplies the square's height and width, including on resize.
+    const rowHeight = carouselRows[0]?.element.getBoundingClientRect().height;
+    if (rowHeight > 0) wall.style.setProperty('--note-width', `${rowHeight}px`);
+
     carouselRows.forEach((row, index) => {
         const originals = Array.from(row.sequence.children).filter(note => !note.hasAttribute('data-duplicate'));
         if (!originals.length) return;
@@ -84,6 +91,25 @@ function layoutCarousel() {
     });
 }
 
+function arrangeMessages(messages) {
+    const layout = messages.length <= gridMessageLimit || reducedMotion.matches ? 'grid' : 'carousel';
+    const changedLayout = wall.dataset.layout !== layout;
+    wall.dataset.layout = layout;
+    document.body.classList.toggle('wall-carousel', layout === 'carousel');
+    motionToggle.hidden = layout === 'grid';
+
+    if (layout === 'grid') {
+        cancelAnimationFrame(layoutFrame);
+        carouselRows.splice(0).forEach(row => carouselObserver.unobserve(row.sequence));
+        wall.style.setProperty('--grid-count', Math.max(1, messages.length));
+        // Move the original cards out of their rows before discarding the loop copies.
+        wall.replaceChildren(...messages.map(message => notes.get(message.id).element));
+    } else {
+        if (changedLayout) wall.replaceChildren();
+        arrangeCarousel(messages);
+    }
+}
+
 function arrangeCarousel(messages) {
     const rowCount = Math.min(maxCarouselRows, messages.length);
     wall.style.setProperty('--carousel-rows', Math.max(1, rowCount));
@@ -118,7 +144,6 @@ function arrangeCarousel(messages) {
             if (sequence.children[position] !== element) sequence.insertBefore(element, sequence.children[position] || null);
         });
     });
-    motionToggle.hidden = messages.length === 0;
     scheduleCarouselLayout();
 }
 
@@ -144,6 +169,7 @@ function updateNote(note, data) {
     const name = document.createElement('bdi');
     name.textContent = data.name;
     author.append(name);
+    if (data.name.length > 50) author.tabIndex = 0;
     note.classList.toggle('sticky-note--long', data.mode === 'text' && data.content.length > 180);
     note.replaceChildren(content, author);
 }
@@ -195,7 +221,9 @@ function renderMessages(rows) {
         }
     });
 
-    if (carouselChanged || carouselRows.length !== Math.min(maxCarouselRows, messages.length)) arrangeCarousel(messages);
+    currentMessages = messages;
+    const layout = messages.length <= gridMessageLimit || reducedMotion.matches ? 'grid' : 'carousel';
+    if (carouselChanged || wall.dataset.layout !== layout) arrangeMessages(messages);
 
     wall.setAttribute('aria-busy', 'false');
     if (messages.length) {

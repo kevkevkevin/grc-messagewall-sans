@@ -12,6 +12,15 @@
     padding: 0;
 }
 
+.message-wall-page .wall-actions { display: none; }
+
+.message-wall-page.wall-carousel .wall-shell {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--app-controls-space, 72px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: 360px;
+}
+
 .message-wall-page .wall-heading {
     display: flex;
     flex-direction: column;
@@ -72,6 +81,23 @@
 
 #messagesWall { margin-top: 50px; }
 
+.messages-carousel[data-layout="grid"] {
+    box-sizing: border-box;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(160px, 15vw, 240px)), 1fr));
+    align-items: start;
+    width: calc(100% - 32px);
+    max-width: min(1440px, calc(var(--grid-count, 1) * 280px + (var(--grid-count, 1) - 1) * var(--note-gap)));
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.messages-carousel[data-layout="carousel"] {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: repeat(var(--carousel-rows, 3), minmax(0, 1fr));
+    max-height: calc(var(--carousel-rows, 3) * 290px + (var(--carousel-rows, 3) - 1) * var(--note-gap));
+}
+
 .marquee-row {
     min-width: 0;
     overflow: hidden;
@@ -88,6 +114,7 @@
     display: flex;
     width: max-content;
     align-items: stretch;
+    height: 100%;
 }
 
 .marquee-track {
@@ -111,11 +138,17 @@
 }
 
 .messages-carousel .sticky-note {
-    flex: 0 0 var(--note-width);
-    width: var(--note-width);
-    min-height: clamp(210px, 19vw, 290px);
+    width: 100%;
+    aspect-ratio: 1;
+    min-height: 0;
     margin: 0;
     animation: none;
+}
+
+.messages-carousel[data-layout="carousel"] .sticky-note {
+    flex: 0 0 var(--note-width);
+    width: var(--note-width);
+    height: var(--note-width);
 }
 
 .messages-carousel.is-paused .marquee-track,
@@ -132,8 +165,9 @@
     justify-content: center;
     align-items: center;
     min-width: 0;
-    min-height: clamp(150px, 13vw, 220px);
-    padding: clamp(22px, 2.1vw, 34px) clamp(18px, 2vw, 30px);
+    min-height: 0;
+    padding: clamp(14px, 1.8vw, 26px);
+    overflow: hidden;
     overflow-wrap: anywhere;
     border: 1px solid rgba(255, 255, 255, 0.65);
     border-radius: 7px;
@@ -165,30 +199,40 @@
 .sticky-note[data-tone="blue"] { --note-color: #a6dcf6; }
 
 .message-wall-page .sticky-note p {
+    min-height: 0;
+    max-width: 100%;
     margin: auto 0;
     padding: 6px 0;
     color: #202d40;
-    font-size: clamp(18px, 1.65vw, 28px);
+    font-size: clamp(16px, 1.45vw, 24px);
     font-weight: 650;
     line-height: 1.45;
     letter-spacing: -0.45px;
     white-space: pre-wrap;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .message-wall-page .sticky-note--long p {
-    font-size: clamp(16px, 1.3vw, 21px);
+    font-size: clamp(14px, 1.15vw, 18px);
     font-weight: 500;
     letter-spacing: -0.2px;
 }
 
 .sticky-note footer {
+    flex-shrink: 0;
     max-width: 100%;
+    max-height: 30%;
+    overflow-y: auto;
     margin-top: 18px;
     color: #39465b;
     font-size: 12px;
     font-weight: 500;
     line-height: 1.5;
 }
+
+.sticky-note p:focus-visible,
+.sticky-note footer:focus-visible { outline: 2px solid #39465b; outline-offset: 3px; }
 
 .sticky-note footer::before {
     content: "";
@@ -203,7 +247,8 @@
 .sticky-note img {
     display: block;
     width: 100%;
-    max-height: 220px;
+    min-height: 0;
+    max-height: 75%;
     margin: auto 0;
     object-fit: contain;
 }
@@ -252,9 +297,6 @@
     .message-wall-page .wall-heading,
     .sticky-note,
     .marquee-row.is-ready .marquee-track { animation: none; transition: none; }
-    .marquee-track { opacity: 1; width: 100%; }
-    .marquee-sequence { box-sizing: border-box; flex-wrap: wrap; width: 100%; padding: 0; }
-    .messages-carousel .sticky-note { flex: 1 1 240px; }
     .marquee-copy,
     .sticky-note[data-duplicate],
     .motion-toggle { display: none; }

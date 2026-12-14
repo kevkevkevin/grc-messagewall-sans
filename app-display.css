@@ -86,39 +86,6 @@ html.app-without-controls { --app-controls-space: 0px; }
     pointer-events: none;
 }
 
-/* Size all three moving rows to the screen; long notes remain scrollable. */
-@media (prefers-reduced-motion: no-preference) {
-    .message-wall-page .wall-shell {
-        display: flex;
-        flex-direction: column;
-        height: calc(100dvh - var(--app-controls-space) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-        min-height: 360px;
-    }
-    .message-wall-page .wall-actions { display: none; }
-    .message-wall-page .messages-carousel {
-        flex: 1;
-        min-height: 0;
-        grid-template-rows: repeat(var(--carousel-rows, 3), minmax(0, 1fr));
-        max-height: calc(var(--carousel-rows, 3) * 290px + (var(--carousel-rows, 3) - 1) * var(--note-gap));
-    }
-    .message-wall-page .marquee-track,
-    .message-wall-page .marquee-sequence { height: 100%; }
-    .message-wall-page .messages-carousel .sticky-note {
-        height: 100%;
-        min-height: 0;
-        padding-top: clamp(12px, 1.8vh, 28px);
-        padding-bottom: clamp(12px, 1.8vh, 28px);
-    }
-    .message-wall-page .sticky-note p {
-        min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-    }
-    .message-wall-page .sticky-note p:focus-visible { outline: 2px solid #39465b; outline-offset: 3px; }
-    .message-wall-page .sticky-note footer { flex-shrink: 0; }
-    .message-wall-page .sticky-note img { min-height: 0; max-height: 75%; }
-}
-
 @media (max-width: 480px) {
     .guestbook-page:not(.message-wall-page):not(.admin-page) {
         padding-top: calc(28px + env(safe-area-inset-top, 0px));
