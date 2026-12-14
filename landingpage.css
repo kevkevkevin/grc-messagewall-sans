@@ -3,7 +3,7 @@
     margin: 0;
     padding: 0;
     overflow-x: clip;
-    background-attachment: fixed;
+    background: #001330;
 }
 
 .wall-shell {
