@@ -152,7 +152,7 @@
 }
 
 .messages-carousel.is-paused .marquee-track,
-.messages-carousel:focus-within .marquee-track {
+.marquee-row:focus-visible .marquee-track {
     animation-play-state: paused;
 }
 
@@ -274,8 +274,6 @@
 .wall-status[hidden] { display: none; }
 
 @media (hover: hover) {
-    .messages-carousel:hover .marquee-track { animation-play-state: paused; }
-
     .sticky-note:hover {
         box-shadow: 0 18px 32px rgba(0, 8, 24, 0.28),
             inset 0 1px 0 rgba(255, 255, 255, 0.75),
@@ -295,10 +293,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .message-wall-page .wall-heading,
-    .sticky-note,
-    .marquee-row.is-ready .marquee-track { animation: none; transition: none; }
-    .marquee-copy,
-    .sticky-note[data-duplicate],
-    .motion-toggle { display: none; }
+    .sticky-note { animation: none; transition: none; }
     .sticky-note:hover { transform: none; }
 }

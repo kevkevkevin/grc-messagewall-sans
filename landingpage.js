@@ -3,11 +3,9 @@ const status = document.getElementById('wallStatus');
 const notes = new Map();
 const tones = ['yellow', 'pink', 'mint', 'lavender', 'blue', 'lavender', 'yellow', 'pink', 'mint', 'pink', 'blue', 'yellow'];
 const motionToggle = document.getElementById('toggleMotion');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const carouselRows = [];
 const maxCarouselRows = 3;
 const gridMessageLimit = 10;
-let currentMessages = [];
 let nextTone = 0;
 let layoutFrame = 0;
 
@@ -25,7 +23,6 @@ function scheduleCarouselLayout() {
 
 const carouselObserver = new ResizeObserver(scheduleCarouselLayout);
 carouselObserver.observe(wall);
-reducedMotion.addEventListener('change', () => arrangeMessages(currentMessages));
 
 function duplicateNote(note) {
     const copy = note.cloneNode(true);
@@ -44,22 +41,15 @@ function layoutCarousel() {
     carouselRows.forEach((row, index) => {
         const originals = Array.from(row.sequence.children).filter(note => !note.hasAttribute('data-duplicate'));
         if (!originals.length) return;
-        row.element.tabIndex = reducedMotion.matches ? -1 : 0;
-        row.element.setAttribute('aria-label', reducedMotion.matches
-            ? `Guest messages row ${index + 1}`
-            : `Message carousel row ${index + 1}. Focus to pause.`);
+        row.element.tabIndex = 0;
+        row.element.setAttribute('aria-label', `Message carousel row ${index + 1}. Use Tab to pause this row.`);
 
-        const previousAnimation = row.track.getAnimations().find(animation => animation.animationName === 'marquee-right');
+        const previousAnimation = row.track.getAnimations?.().find(animation => animation.animationName === 'marquee-right');
         const directedProgress = previousAnimation?.effect.getComputedTiming().progress;
         const progress = directedProgress == null ? null : (index % 2 === 0 ? directedProgress : 1 - directedProgress);
         const previousDistance = Number(row.track.dataset.distance) || 0;
         row.sequence.querySelectorAll('[data-duplicate]').forEach(note => note.remove());
         row.copy?.remove();
-
-        if (reducedMotion.matches) {
-            row.element.classList.add('is-ready');
-            return;
-        }
 
         const gap = parseFloat(getComputedStyle(row.sequence).columnGap) || 0;
         const cardWidth = originals[0].getBoundingClientRect().width;
@@ -83,7 +73,7 @@ function layoutCarousel() {
         row.element.classList.add('is-ready');
 
         // Preserve the travel distance on resize and when live messages change.
-        const animation = row.track.getAnimations().find(item => item.animationName === 'marquee-right');
+        const animation = row.track.getAnimations?.().find(item => item.animationName === 'marquee-right');
         if (animation) {
             const traveled = progress == null ? cardWidth * [0.15, 0.65, 0.35][index] : progress * previousDistance;
             animation.currentTime = traveled / speed * 1000;
@@ -92,7 +82,7 @@ function layoutCarousel() {
 }
 
 function arrangeMessages(messages) {
-    const layout = messages.length <= gridMessageLimit || reducedMotion.matches ? 'grid' : 'carousel';
+    const layout = messages.length <= gridMessageLimit ? 'grid' : 'carousel';
     const changedLayout = wall.dataset.layout !== layout;
     wall.dataset.layout = layout;
     document.body.classList.toggle('wall-carousel', layout === 'carousel');
@@ -124,7 +114,7 @@ function arrangeCarousel(messages) {
         element.className = 'marquee-row';
         element.tabIndex = 0;
         element.setAttribute('role', 'group');
-        element.setAttribute('aria-label', `Message carousel row ${carouselRows.length + 1}. Focus to pause.`);
+        element.setAttribute('aria-label', `Message carousel row ${carouselRows.length + 1}. Use Tab to pause this row.`);
         const track = document.createElement('div');
         track.className = 'marquee-track';
         const sequence = document.createElement('div');
@@ -221,8 +211,7 @@ function renderMessages(rows) {
         }
     });
 
-    currentMessages = messages;
-    const layout = messages.length <= gridMessageLimit || reducedMotion.matches ? 'grid' : 'carousel';
+    const layout = messages.length <= gridMessageLimit ? 'grid' : 'carousel';
     if (carouselChanged || wall.dataset.layout !== layout) arrangeMessages(messages);
 
     wall.setAttribute('aria-busy', 'false');
